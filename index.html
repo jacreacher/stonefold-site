@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stonefold — A Duel of Hands</title>
+  <meta name="description" content="Stonefold is a five-second duel of hands: throw stone, paper or scissors at MITT, then watch the hands themselves turn to faceted granite, wrapped paper and shearing steel.">
+  <meta name="theme-color" content="#0b1a22">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Stonefold — A Duel of Hands">
+  <meta property="og:description" content="A cinematic rock-paper-scissors game with stunning low-poly art, immersive audio, and AI opponent MITT.">
+  <meta property="og:image" content="screenshots/ss1.jpg">
+  <meta property="og:type" content="website">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* ═══════════════════════════════════════════
+       RESET & BASE
+       ═══════════════════════════════════════════ */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #0b1a22;
+      color: #e8e0d4;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ═══════════════════════════════════════════
+       HERO
+       ═══════════════════════════════════════════ */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem 1.5rem;
+      background:
+        radial-gradient(ellipse at 30% 20%, rgba(180, 100, 40, 0.15) 0%, transparent 60%),
+        radial-gradient(ellipse at 70% 80%, rgba(40, 100, 140, 0.12) 0%, transparent 60%),
+        #0b1a22;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url('screenshots/ss5.jpg') center/cover no-repeat;
+      opacity: 0.12;
+      filter: blur(4px);
+    }
+    .hero-content { position: relative; z-index: 1; max-width: 700px; }
+
+    .logo-mark {
+      width: 56px; height: 56px;
+      margin: 0 auto 1rem;
+    }
+    .logo-mark svg { width: 100%; height: 100%; }
+
+    h1 {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(2.4rem, 7vw, 4.5rem);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #d4a855;
+      text-shadow: 0 2px 20px rgba(212, 168, 85, 0.3);
+      margin-bottom: 0.3rem;
+    }
+    .tagline {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(0.9rem, 2.5vw, 1.15rem);
+      color: #9ba8b4;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      margin-bottom: 1.8rem;
+    }
+    .hero-desc {
+      font-size: 1.05rem;
+      color: #b8bfc6;
+      max-width: 520px;
+      margin: 0 auto 2.5rem;
+      line-height: 1.7;
+    }
+
+    .btn-group { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.85rem 2rem;
+      border-radius: 6px;
+      font-family: 'Cinzel', serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: all 0.25s ease;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #d4a855, #b8862d);
+      color: #0b1a22;
+      box-shadow: 0 4px 20px rgba(212, 168, 85, 0.3);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 30px rgba(212, 168, 85, 0.5);
+    }
+    .btn-secondary {
+      background: rgba(212, 168, 85, 0.1);
+      color: #d4a855;
+      border: 1.5px solid rgba(212, 168, 85, 0.3);
+    }
+    .btn-secondary:hover {
+      background: rgba(212, 168, 85, 0.2);
+      border-color: rgba(212, 168, 85, 0.5);
+    }
+
+    .version-badge {
+      display: inline-block;
+      margin-top: 1.5rem;
+      padding: 0.3rem 0.8rem;
+      border: 1px solid rgba(212, 168, 85, 0.25);
+      border-radius: 20px;
+      font-size: 0.75rem;
+      color: #d4a855;
+      letter-spacing: 0.15em;
+    }
+
+    /* ═══════════════════════════════════════════
+       SCROLL INDICATOR
+       ═══════════════════════════════════════════ */
+    .scroll-hint {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      animation: bobDown 2s ease-in-out infinite;
+      z-index: 1;
+    }
+    .scroll-hint span { font-size: 0.7rem; letter-spacing: 0.2em; color: #6b7a85; text-transform: uppercase; }
+    .scroll-hint svg { width: 20px; color: #6b7a85; }
+    @keyframes bobDown { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(8px); } }
+
+    /* ═══════════════════════════════════════════
+       SECTION COMMON
+       ═══════════════════════════════════════════ */
+    section { padding: 5rem 1.5rem; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    .section-label {
+      font-family: 'Cinzel', serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: #d4a855;
+      margin-bottom: 0.5rem;
+    }
+    .section-title {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 700;
+      color: #e8e0d4;
+      margin-bottom: 1rem;
+    }
+    .section-desc {
+      color: #9ba8b4;
+      max-width: 600px;
+      font-size: 1rem;
+      line-height: 1.7;
+    }
+    .divider {
+      width: 60px;
+      height: 2px;
+      background: linear-gradient(90deg, #d4a855, transparent);
+      margin: 1.5rem 0;
+    }
+
+    /* ═══════════════════════════════════════════
+       SCREENSHOTS GALLERY
+       ═══════════════════════════════════════════ */
+    .gallery-section { background: #091419; }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-top: 2.5rem;
+    }
+    .gallery-card {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 9/16;
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .gallery-card:hover {
+      transform: scale(1.03);
+      box-shadow: 0 8px 40px rgba(212, 168, 85, 0.15);
+    }
+    .gallery-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .gallery-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 1px solid rgba(212, 168, 85, 0.15);
+      border-radius: 12px;
+      pointer-events: none;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(0,0,0,0.92);
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      cursor: pointer;
+    }
+    .lightbox.active { display: flex; }
+    .lightbox img {
+      max-width: 90vw;
+      max-height: 90vh;
+      border-radius: 8px;
+      box-shadow: 0 0 60px rgba(212, 168, 85, 0.1);
+    }
+
+    /* ═══════════════════════════════════════════
+       FEATURES
+       ═══════════════════════════════════════════ */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2.5rem;
+    }
+    .feature-card {
+      background: rgba(212, 168, 85, 0.04);
+      border: 1px solid rgba(212, 168, 85, 0.1);
+      border-radius: 12px;
+      padding: 1.8rem;
+      transition: border-color 0.3s;
+    }
+    .feature-card:hover { border-color: rgba(212, 168, 85, 0.3); }
+    .feature-icon {
+      font-size: 1.8rem;
+      margin-bottom: 0.8rem;
+    }
+    .feature-card h3 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.05rem;
+      color: #d4a855;
+      margin-bottom: 0.5rem;
+    }
+    .feature-card p {
+      color: #9ba8b4;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    /* ═══════════════════════════════════════════
+       HOW TO PLAY
+       ═══════════════════════════════════════════ */
+    .how-section { background: #091419; }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2.5rem;
+    }
+    .step {
+      text-align: center;
+      padding: 1.5rem;
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      border: 2px solid #d4a855;
+      font-family: 'Cinzel', serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #d4a855;
+      margin-bottom: 1rem;
+    }
+    .step h3 {
+      font-family: 'Cinzel', serif;
+      font-size: 1rem;
+      color: #e8e0d4;
+      margin-bottom: 0.5rem;
+    }
+    .step p { color: #9ba8b4; font-size: 0.88rem; }
+
+    /* ═══════════════════════════════════════════
+       CTA BANNER
+       ═══════════════════════════════════════════ */
+    .cta-section {
+      text-align: center;
+      padding: 5rem 1.5rem;
+      background:
+        radial-gradient(ellipse at center, rgba(212, 168, 85, 0.06) 0%, transparent 70%),
+        #0b1a22;
+    }
+    .cta-section .section-title { margin-bottom: 1rem; }
+    .cta-section .section-desc { margin: 0 auto 2rem; text-align: center; }
+
+    /* ═══════════════════════════════════════════
+       FOOTER
+       ═══════════════════════════════════════════ */
+    footer {
+      text-align: center;
+      padding: 2rem 1.5rem;
+      border-top: 1px solid rgba(212, 168, 85, 0.1);
+      color: #5a6670;
+      font-size: 0.8rem;
+    }
+    footer a { color: #d4a855; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* ═══════════════════════════════════════════
+       ANIMATIONS
+       ═══════════════════════════════════════════ */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ═══════════════════════════════════════════
+       RESPONSIVE
+       ═══════════════════════════════════════════ */
+    @media (max-width: 600px) {
+      .gallery-grid { grid-template-columns: repeat(2, 1fr); gap: 0.6rem; }
+      .btn-group { flex-direction: column; align-items: center; }
+      .btn { width: 100%; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ════════════════ HERO ════════════════ -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="logo-mark">
+        <svg viewBox="0 0 32 32" fill="none" stroke="#d4a855" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 20 10 6l6 8 6-8 6 14"/>
+          <circle cx="16" cy="25" r="3.6" stroke-width="2.2"/>
+        </svg>
+      </div>
+      <h1>STONEFOLD</h1>
+      <p class="tagline">A Duel of Hands</p>
+      <p class="hero-desc">
+        Rock, Paper, Scissors — reimagined. Throw your hand against MITT, the AI opponent, and watch faceted granite shatter steel, paper wrap stone, and blades cut through the tension. Every round is a five-second cinematic showdown.
+      </p>
+      <div class="btn-group">
+        <a href="#buy" class="btn btn-primary">🛒 Buy Now</a>
+        <a href="#gallery" class="btn btn-secondary">📸 See Screenshots</a>
+      </div>
+      <span class="version-badge">v3.7 · Built with ❤ by Sami</span>
+    </div>
+    <div class="scroll-hint">
+      <span>Scroll</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+    </div>
+  </section>
+
+  <!-- ════════════════ SCREENSHOTS ════════════════ -->
+  <section class="gallery-section" id="gallery">
+    <div class="container">
+      <p class="section-label fade-in">Gallery</p>
+      <h2 class="section-title fade-in">Cinematic Gameplay</h2>
+      <div class="divider fade-in"></div>
+      <p class="section-desc fade-in">
+        Every throw is a visual spectacle. Low-poly hands clash in arenas that shift between volcanic fire and icy steel.
+      </p>
+      <div class="gallery-grid">
+        <div class="gallery-card fade-in" onclick="openLightbox(this)"><img src="screenshots/ss1.jpg" alt="Match point – hands clash" loading="lazy"></div>
+        <div class="gallery-card fade-in" onclick="openLightbox(this)"><img src="screenshots/ss2.jpg" alt="Stone shatters scissors – you win" loading="lazy"></div>
+        <div class="gallery-card fade-in" onclick="openLightbox(this)"><img src="screenshots/ss3.jpg" alt="MITT takes the round" loading="lazy"></div>
+        <div class="gallery-card fade-in" onclick="openLightbox(this)"><img src="screenshots/ss4.jpg" alt="Round 6 of 9 – scissors action" loading="lazy"></div>
+        <div class="gallery-card fade-in" onclick="openLightbox(this)"><img src="screenshots/ss5.jpg" alt="Scissors duel – tap to play" loading="lazy"></div>
+        <div class="gallery-card fade-in" onclick="openLightbox(this)"><img src="screenshots/ss6.jpg" alt="Paper wraps stone" loading="lazy"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <img id="lightboxImg" src="" alt="Screenshot enlarged">
+  </div>
+
+  <!-- ════════════════ FEATURES ════════════════ -->
+  <section class="features-section">
+    <div class="container">
+      <p class="section-label fade-in">Features</p>
+      <h2 class="section-title fade-in">What Makes Stonefold Special</h2>
+      <div class="divider fade-in"></div>
+      <div class="features-grid">
+        <div class="feature-card fade-in">
+          <div class="feature-icon">🗿</div>
+          <h3>Low-Poly Art Style</h3>
+          <p>Hands transform into faceted granite, wrapped paper, and shearing steel — every gesture is a visual masterpiece rendered in real-time.</p>
+        </div>
+        <div class="feature-card fade-in">
+          <div class="feature-icon">🤖</div>
+          <h3>AI Opponent: MITT</h3>
+          <p>Face off against MITT, an adaptive AI that learns your patterns and responds with unpredictable strategies across every match.</p>
+        </div>
+        <div class="feature-card fade-in">
+          <div class="feature-icon">⚡</div>
+          <h3>Five-Second Rounds</h3>
+          <p>Each throw takes only five seconds. Fast, intense, and endlessly replayable — perfect for quick sessions or long rivalries.</p>
+        </div>
+        <div class="feature-card fade-in">
+          <div class="feature-icon">🔊</div>
+          <h3>Immersive Audio</h3>
+          <p>Cinematic sound design with cracking stone, tearing paper, and clashing metal that makes every win feel visceral.</p>
+        </div>
+        <div class="feature-card fade-in">
+          <div class="feature-icon">🏆</div>
+          <h3>Sudden-Death Tiebreakers</h3>
+          <p>When the match is tied, enter a high-stakes sudden death round. Both you and MITT must decide — play on or fold?</p>
+        </div>
+        <div class="feature-card fade-in">
+          <div class="feature-icon">📱</div>
+          <h3>Mobile-First Design</h3>
+          <p>Designed from the ground up for touch. Runs smoothly on any modern mobile browser — no downloads, no installs.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════ HOW TO PLAY ════════════════ -->
+  <section class="how-section">
+    <div class="container">
+      <p class="section-label fade-in">How to Play</p>
+      <h2 class="section-title fade-in">Simple Rules, Deep Strategy</h2>
+      <div class="divider fade-in"></div>
+      <div class="steps">
+        <div class="step fade-in">
+          <div class="step-num">1</div>
+          <h3>Choose Your Rounds</h3>
+          <p>Pick how many rounds you want to play — from a quick 3-round duel to a gruelling 9-round marathon.</p>
+        </div>
+        <div class="step fade-in">
+          <div class="step-num">2</div>
+          <h3>Throw Your Hand</h3>
+          <p>Tap Stone 🗿, Paper 📄, or Scissors ✂️ before the five-second timer runs out. If you miss it, the game auto-picks for you.</p>
+        </div>
+        <div class="step fade-in">
+          <div class="step-num">3</div>
+          <h3>Watch the Clash</h3>
+          <p>Hands collide in a cinematic showdown. Stone shatters scissors, paper wraps stone, scissors cut paper.</p>
+        </div>
+        <div class="step fade-in">
+          <div class="step-num">4</div>
+          <h3>Win the Match</h3>
+          <p>Score more rounds than MITT to claim victory. If it's a tie, enter sudden death — winner takes all.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════ BUY CTA ════════════════ -->
+  <section class="cta-section" id="buy">
+    <div class="container">
+      <p class="section-label fade-in">Get the Game</p>
+      <h2 class="section-title fade-in">Ready to Duel?</h2>
+      <p class="section-desc fade-in">
+        Own Stonefold and challenge MITT anytime, anywhere. One purchase, unlimited matches, free updates forever.
+      </p>
+      <div class="btn-group fade-in">
+        <a href="https://samitariq.gumroad.com/l/stonefold" class="btn btn-primary" target="_blank" rel="noopener">🛒 Buy on Gumroad</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════ FOOTER ════════════════ -->
+  <footer>
+    <p>© 2026 <a href="#">Sami Tariq</a> · All rights reserved · Built with passion in Faisalabad, Pakistan 🇵🇰</p>
+  </footer>
+
+  <!-- ════════════════ JS ════════════════ -->
+  <script>
+    // Lightbox
+    function openLightbox(card) {
+      const img = card.querySelector('img');
+      document.getElementById('lightboxImg').src = img.src;
+      document.getElementById('lightbox').classList.add('active');
+    }
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('active');
+    }
+
+    // Scroll animations
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+  </script>
+
+</body>
+</html>
